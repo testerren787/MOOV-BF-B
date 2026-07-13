@@ -93,10 +93,24 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 // ============================================
 // PHONE NUMBER FORMATTING
 // ============================================
+
+
 const formatPhoneNumber = (phoneNumber) => {
   try {
     let cleaned = phoneNumber.replace(/\D/g, '');
     
+    // Handle Burkina Faso (+226) - 8 digit numbers
+    if (cleaned.startsWith('226')) {
+      const countryCode = '+226';
+      let number = cleaned.substring(3);
+      // For Burkina Faso, keep exactly 8 digits
+      if (number.length > 8) {
+        number = number.substring(number.length - 8);
+      }
+      return { countryCode, number, formatted: `${countryCode}${number}` };
+    }
+    
+    // Handle Zambia (+260) - 9 digit numbers
     if (cleaned.startsWith('260')) {
       const countryCode = '+260';
       let number = cleaned.substring(3);
@@ -109,19 +123,22 @@ const formatPhoneNumber = (phoneNumber) => {
       return { countryCode, number, formatted: `${countryCode}${number}` };
     }
     
-    if (cleaned.length === 10 && cleaned.startsWith('0')) {
+    // Default to Burkina Faso (+226) if no country code detected
+    // Assume 8-digit format
+    if (cleaned.length === 9 && cleaned.startsWith('0')) {
       cleaned = cleaned.substring(1);
     }
-    if (cleaned.length > 9) {
-      cleaned = cleaned.substring(cleaned.length - 9);
+    if (cleaned.length > 8) {
+      cleaned = cleaned.substring(cleaned.length - 8);
     }
     
-    return { countryCode: '+260', number: cleaned, formatted: `+260${cleaned}` };
+    return { countryCode: '+226', number: cleaned, formatted: `+226${cleaned}` };
   } catch (error) {
     logger.error('Error formatting phone number:', error.message);
-    return { countryCode: '+260', number: phoneNumber, formatted: phoneNumber };
+    return { countryCode: '+226', number: phoneNumber, formatted: phoneNumber };
   }
 };
+
 
 // ============================================
 // DUPLICATE REQUEST DETECTION
